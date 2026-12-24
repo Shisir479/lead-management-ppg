@@ -50,7 +50,23 @@ export async function POST(request: Request) {
         for (const change of entry.changes) {
           if (change.field !== 'leadgen') continue;
           const leadgenId = change.value?.leadgen_id;
+          const pageId = change.value?.page_id;
+          const formId = change.value?.form_id;
+
+          console.log('[WEBHOOK:META] leadgen event', {
+            field: change.field,
+            page_id: pageId,
+            form_id: formId,
+            leadgen_id: leadgenId,
+          });
+
           if (!leadgenId || isDuplicateWebhookEvent(leadgenId)) continue;
+
+          // Skip Meta's synthetic Webhooks Dashboard placeholder ID
+          if (String(leadgenId) === '444444444444') {
+            console.info('[WEBHOOK:META] Ignoring synthetic placeholder leadgen_id 444444444444');
+            continue;
+          }
 
           const pageToken = process.env.META_PAGE_ACCESS_TOKEN;
           if (!pageToken) {
@@ -59,7 +75,7 @@ export async function POST(request: Request) {
           }
 
           const graphRes = await fetch(
-            `https://graph.facebook.com/v21.0/${encodeURIComponent(leadgenId)}?access_token=${encodeURIComponent(pageToken)}`
+            `https://graph.facebook.com/v21.0/${encodeURIComponent(leadgenId)}?fields=id,created_time,field_data&access_token=${encodeURIComponent(pageToken)}`
           );
           if (!graphRes.ok) {
             const errBody = await graphRes.json().catch(() => ({}));
