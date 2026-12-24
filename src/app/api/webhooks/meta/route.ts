@@ -24,6 +24,10 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  console.log('[WEBHOOK:META] POST received', {
+    hasSignature: Boolean(request.headers.get('x-hub-signature-256')),
+    hasSecret: Boolean(process.env.META_APP_SECRET),
+  });
   const secret = process.env.META_APP_SECRET;
   if (!secret) {
     return NextResponse.json({ error: 'Meta webhook not configured.' }, { status: 503 });
