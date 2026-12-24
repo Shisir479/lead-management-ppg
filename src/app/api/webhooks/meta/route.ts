@@ -58,7 +58,16 @@ export async function POST(request: Request) {
             `https://graph.facebook.com/v21.0/${encodeURIComponent(leadgenId)}?access_token=${encodeURIComponent(pageToken)}`
           );
           if (!graphRes.ok) {
-            console.error('[WEBHOOK:META] Graph API error:', graphRes.status);
+            const errBody = await graphRes.json().catch(() => ({}));
+            const metaErr = errBody?.error || {};
+            console.error('[WEBHOOK:META] Graph API error:', {
+              status: graphRes.status,
+              leadgenId,
+              message: metaErr.message,
+              code: metaErr.code,
+              error_subcode: metaErr.error_subcode,
+              fbtrace_id: metaErr.fbtrace_id,
+            });
             continue;
           }
 
