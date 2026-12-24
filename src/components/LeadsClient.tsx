@@ -244,6 +244,7 @@ export function LeadsClient({
                   <th className="py-3 px-4">Source</th>
                   <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-4">Assigned Agent</th>
+                  <th className="py-3 px-4">Created</th>
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
@@ -278,6 +279,9 @@ export function LeadsClient({
                     </td>
                     <td className="py-3 px-4 text-xs text-slate-600">
                       {lead.assigned_agent_name || 'Unassigned'}
+                    </td>
+                    <td className="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">
+                      {new Date(lead.created_at).toLocaleString()}
                     </td>
                     <td className="py-3 px-4 text-right space-x-2">
                       <Link

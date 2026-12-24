@@ -229,7 +229,8 @@ export function DashboardClient({
                     <th className="py-2.5 pr-4">Category</th>
                     <th className="py-2.5 pr-4">Source</th>
                     <th className="py-2.5 pr-4">Status</th>
-                    <th className="py-2.5">Interest</th>
+                    <th className="py-2.5 pr-4">Interest</th>
+                    <th className="py-2.5">Created</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-sm">
@@ -256,8 +257,11 @@ export function DashboardClient({
                           {lead.status}
                         </span>
                       </td>
-                      <td className="py-3 text-xs text-slate-600 max-w-[200px] truncate">
+                      <td className="py-3 pr-4 text-xs text-slate-600 max-w-[200px] truncate">
                         {lead.interested_product_or_project || '—'}
+                      </td>
+                      <td className="py-3 text-xs text-slate-500 whitespace-nowrap">
+                        {new Date(lead.created_at).toLocaleString()}
                       </td>
                     </tr>
                   ))}
