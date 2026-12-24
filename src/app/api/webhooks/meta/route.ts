@@ -41,7 +41,47 @@ export async function POST(request: Request) {
     const entries = Array.isArray(body.entry) ? body.entry : [];
 
     for (const entry of entries) {
-      // Messenger / Instagram messaging events
+      // 1. Facebook Lead Ads (leadgen) events
+      if (Array.isArray(entry.changes)) {
+        for (const change of entry.changes) {
+          if (change.field !== 'leadgen') continue;
+          const leadgenId = change.value?.leadgen_id;
+          if (!leadgenId || isDuplicateWebhookEvent(leadgenId)) continue;
+
+          const pageToken = process.env.META_PAGE_ACCESS_TOKEN;
+          if (!pageToken) {
+            console.warn('[WEBHOOK:META] Missing META_PAGE_ACCESS_TOKEN for leadgen retrieval');
+            continue;
+          }
+
+          const graphRes = await fetch(
+            `https://graph.facebook.com/v21.0/${encodeURIComponent(leadgenId)}?access_token=${encodeURIComponent(pageToken)}`
+          );
+          if (!graphRes.ok) {
+            console.error('[WEBHOOK:META] Graph API error:', graphRes.status);
+            continue;
+          }
+
+          const leadData = await graphRes.json();
+          const fields: Record<string, string> = {};
+          for (const item of Array.isArray(leadData.field_data) ? leadData.field_data : []) {
+            if (item.name && Array.isArray(item.values) && item.values[0]) {
+              fields[String(item.name).toLowerCase()] = String(item.values[0]);
+            }
+          }
+
+          await processIncomingLead({
+            name: fields.full_name || fields.name || `FB Lead ${leadgenId}`,
+            phone: fields.phone_number || fields.phone || null,
+            email: fields.email || null,
+            source: 'facebook_lead_ads',
+            external_id: leadgenId,
+            event_id: leadgenId,
+          });
+        }
+      }
+
+      // 2. Messenger / Instagram messaging events
       if (Array.isArray(entry.messaging)) {
         for (const msgEvent of entry.messaging) {
           const eventId = msgEvent.message?.mid;

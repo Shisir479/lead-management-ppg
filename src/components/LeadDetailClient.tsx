@@ -3,10 +3,17 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Calendar, CheckCircle2, Clock, MessageSquare, Send } from 'lucide-react';
+import { formatDhakaDateTime } from '@/lib/date-utils';
 import type { SessionUser } from '@/lib/auth';
 import type { FollowUp, Lead, LeadMessage, LeadNote, LeadStatus } from '@/types/crm';
 
-type LeadWithAgent = Lead & { assigned_agent_name?: string | null };
+type LeadWithAgent = Lead & {
+  assigned_agent_name?: string | null;
+  source_created_at?: string | null;
+  assigned_at?: string | null;
+  first_contact_at?: string | null;
+  last_followup_at?: string | null;
+};
 type NoteWithAuthor = LeadNote & { author_name?: string | null };
 
 export function LeadDetailClient({
@@ -194,6 +201,14 @@ export function LeadDetailClient({
               <p className="mt-1 text-slate-700 bg-slate-50 p-3 rounded-lg text-xs">
                 {lead.raw_message || 'No initial message.'}
               </p>
+            </div>
+            <div className="pt-2 border-t border-slate-100 space-y-1 text-xs">
+              <div className="font-semibold text-slate-800">Lead Timeline (Asia/Dhaka)</div>
+              <div>Source Created: {formatDhakaDateTime(lead.source_created_at)}</div>
+              <div>CRM Received: {formatDhakaDateTime(lead.created_at)}</div>
+              <div>Assigned At: {formatDhakaDateTime(lead.assigned_at)}</div>
+              <div>First Contact: {formatDhakaDateTime(lead.first_contact_at)}</div>
+              <div>Last Follow-up: {formatDhakaDateTime(lead.last_followup_at)}</div>
             </div>
           </div>
 

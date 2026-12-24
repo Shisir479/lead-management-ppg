@@ -4,10 +4,14 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Plus, Search, Trash2, Edit2, Eye, AlertTriangle, X, Upload } from 'lucide-react';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { formatDhakaDateTime, formatRelativeTime } from '@/lib/date-utils';
 import type { SessionUser } from '@/lib/auth';
 import type { BusinessCategory, Lead, LeadSource, LeadStatus } from '@/types/crm';
 
-type LeadRow = Lead & { assigned_agent_name?: string | null };
+type LeadRow = Lead & {
+  assigned_agent_name?: string | null;
+  source_created_at?: string | null;
+};
 
 const STATUS_BADGES: Record<LeadStatus, string> = {
   new: 'bg-blue-50 text-blue-700 border-blue-200',
@@ -244,7 +248,7 @@ export function LeadsClient({
                   <th className="py-3 px-4">Source</th>
                   <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-4">Assigned Agent</th>
-                  <th className="py-3 px-4">Created</th>
+                  <th className="py-3 px-4">Received At (BDT)</th>
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
@@ -281,7 +285,10 @@ export function LeadsClient({
                       {lead.assigned_agent_name || 'Unassigned'}
                     </td>
                     <td className="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">
-                      {new Date(lead.created_at).toLocaleString()}
+                      <div>{formatDhakaDateTime(lead.source_created_at || lead.created_at)}</div>
+                      <div className="text-[11px] text-slate-400">
+                        {formatRelativeTime(lead.source_created_at || lead.created_at)}
+                      </div>
                     </td>
                     <td className="py-3 px-4 text-right space-x-2">
                       <Link
