@@ -2,7 +2,16 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { jwtVerify } from 'jose';
 
 const SESSION_COOKIE_NAME = 'crm_session';
-const PUBLIC_PATHS = ['/login', '/signup', '/api/auth', '/api/webhooks', '/api/health'];
+const PUBLIC_PATHS = [
+  '/login',
+  '/signup',
+  '/api/auth',
+  '/api/webhooks',
+  '/api/health',
+  '/privacy-policy',
+  '/terms',
+  '/data-deletion',
+];
 
 async function hasValidJwt(token: string): Promise<boolean> {
   const secret = process.env.JWT_SECRET;
